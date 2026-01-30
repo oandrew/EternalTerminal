@@ -42,6 +42,10 @@ class PortForwardHandler {
    * socket. */
   void sendDataToSourceOnSocket(int socketId, const string& data);
 
+  /** @brief Collects all file descriptors used by port forwarding (both source
+   * and destination). */
+  void getPortForwardFds(vector<int>& fds);
+
  protected:
   /** @brief Handler used for the SSH/network-facing sockets. */
   shared_ptr<SocketHandler> networkSocketHandler;

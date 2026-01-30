@@ -204,7 +204,13 @@ void TerminalClient::run(const string& command, const bool noexit) {
       FD_SET(clientFd, &rfd);
       maxfd = max(maxfd, clientFd);
     }
-    // TODO: set port forward sockets as well for performance reasons.
+    vector<int> portForwardFds;
+    portForwardHandler->getPortForwardFds(portForwardFds);
+    for (int fd : portForwardFds) {
+      FD_SET(fd, &rfd);
+      maxfd = max(maxfd, fd);
+    }
+
     tv.tv_sec = 0;
     tv.tv_usec = 10000;
     select(maxfd + 1, &rfd, NULL, NULL, &tv);
@@ -265,7 +271,8 @@ void TerminalClient::run(const string& command, const bool noexit) {
 
       if (clientFd > 0 && FD_ISSET(clientFd, &rfd)) {
         VLOG(4) << "Clientfd is selected";
-        while (connection->hasData()) {
+        int retries = 4;
+        while (retries-- && connection->hasData()) {
           VLOG(4) << "connection has data";
           Packet packet;
           if (!connection->read(&packet)) {

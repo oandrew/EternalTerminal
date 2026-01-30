@@ -35,9 +35,10 @@ void ForwardSourceHandler::update(vector<PortForwardData>* data) {
     int socketId = it.first;
     int fd = it.second;
 
-    while (socketHandler->hasData(fd)) {
-      char buf[1024];
-      int bytesRead = socketHandler->read(fd, buf, 1024);
+    int retries = 4;
+    while (retries-- && socketHandler->hasData(fd)) {
+      char buf[4096];
+      int bytesRead = socketHandler->read(fd, buf, 4096);
       auto readErrno = GetErrno();
       if (bytesRead == -1 &&
           (readErrno == EAGAIN || readErrno == EWOULDBLOCK)) {
@@ -113,6 +114,18 @@ void ForwardSourceHandler::closeSocket(int socketId) {
   } else {
     socketHandler->close(it->second);
     socketFdMap.erase(it);
+  }
+}
+
+void ForwardSourceHandler::getFds(vector<int>& fds) {
+  for (int fd : socketHandler->getEndpointFds(source)) {
+    fds.push_back(fd);
+  }
+  for (int fd : unassignedFds) {
+    fds.push_back(fd);
+  }
+  for (auto& it : socketFdMap) {
+    fds.push_back(it.second);
   }
 }
 }  // namespace et

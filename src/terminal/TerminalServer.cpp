@@ -287,9 +287,18 @@ void TerminalServer::runTerminal(
       FD_SET(serverClientFd, &rfd);
       maxfd = max(maxfd, serverClientFd);
     }
+
+    vector<int> portForwardFds;
+    portForwardHandler->getPortForwardFds(portForwardFds);
+    for (int fd : portForwardFds) {
+      FD_SET(fd, &rfd);
+      maxfd = max(maxfd, fd);
+    }
+
     tv.tv_sec = 0;
     tv.tv_usec = 100000;
     select(maxfd + 1, &rfd, NULL, NULL, &tv);
+
 
     try {
       // Check for data to receive; the received
@@ -338,7 +347,8 @@ void TerminalServer::runTerminal(
 
       if (serverClientFd > 0 && FD_ISSET(serverClientFd, &rfd)) {
         VLOG(3) << "ServerClientFd is selected";
-        while (serverClientState->hasData()) {
+        int retries = 4;
+        while (retries-- && serverClientState->hasData()) {
           VLOG(3) << "ServerClientState has data";
           Packet packet;
           if (!serverClientState->readPacket(&packet)) {

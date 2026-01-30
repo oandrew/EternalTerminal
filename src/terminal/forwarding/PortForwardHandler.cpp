@@ -258,4 +258,13 @@ void PortForwardHandler::sendDataToSourceOnSocket(int socketId,
   }
   it->second->sendDataOnSocket(socketId, data);
 }
+
+void PortForwardHandler::getPortForwardFds(vector<int>& fds) {
+  for (auto& it : sourceHandlers) {
+    it->getFds(fds);
+  }
+  for (auto& it : destinationHandlers) {
+    fds.push_back(it.second->getFd());
+  }
+}
 }  // namespace et

@@ -42,6 +42,10 @@ class ForwardSourceHandler {
   /** @brief Sends bytes from the remote side down the local source socket. */
   void sendDataOnSocket(int socketId, const string& data);
 
+  /** @brief Returns all file descriptors (listening and accepted) managed by
+   * this handler. */
+  void getFds(vector<int>& fds);
+
   inline SocketEndpoint getDestination() { return destination; }
 
  protected:

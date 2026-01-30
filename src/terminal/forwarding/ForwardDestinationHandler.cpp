@@ -17,9 +17,10 @@ void ForwardDestinationHandler::update(vector<PortForwardData>* retval) {
     return;
   }
 
-  while (socketHandler->hasData(fd)) {
-    char buf[1024];
-    int bytesRead = socketHandler->read(fd, buf, 1024);
+  int retries = 4;
+  while (retries-- && socketHandler->hasData(fd)) {
+    char buf[4096];
+    int bytesRead = socketHandler->read(fd, buf, 4096);
     auto readErrno = GetErrno();
     if (bytesRead == -1 && (readErrno == EAGAIN || readErrno == EWOULDBLOCK)) {
       // Bail for now
